@@ -413,6 +413,12 @@ tbox_list_pop_front PROC
     mov     rax, qword ptr [rcx + 0]
     test    rax, rax
     jz      lpf_empty
+    push    rbp
+    mov     rbp, rsp
+    push    rbx
+    push    r12
+    sub     rsp, 32
+    mov     rbx, rax
     mov     rdx, qword ptr [rax + 0]
     mov     qword ptr [rcx + 0], rdx
     test    rdx, rdx
@@ -423,7 +429,14 @@ lpf_was_only:
     mov     qword ptr [rcx + 8], 0
 lpf_fin:
     dec     qword ptr [rcx + 16]
-    mov     rax, qword ptr [rax + 16]
+    mov     r12, qword ptr [rbx + 16]
+    mov     rcx, rbx
+    call    free
+    mov     rax, r12
+    add     rsp, 32
+    pop     r12
+    pop     rbx
+    pop     rbp
     ret
 lpf_empty:
     xor     eax, eax
@@ -435,6 +448,12 @@ tbox_list_pop_back PROC
     mov     rax, qword ptr [rcx + 8]
     test    rax, rax
     jz      lpb_empty
+    push    rbp
+    mov     rbp, rsp
+    push    rbx
+    push    r12
+    sub     rsp, 32
+    mov     rbx, rax
     mov     rdx, qword ptr [rax + 8]
     mov     qword ptr [rcx + 8], rdx
     test    rdx, rdx
@@ -445,7 +464,14 @@ lpb_was_only:
     mov     qword ptr [rcx + 0], 0
 lpb_fin:
     dec     qword ptr [rcx + 16]
-    mov     rax, qword ptr [rax + 16]
+    mov     r12, qword ptr [rbx + 16]
+    mov     rcx, rbx
+    call    free
+    mov     rax, r12
+    add     rsp, 32
+    pop     r12
+    pop     rbx
+    pop     rbp
     ret
 lpb_empty:
     xor     eax, eax
