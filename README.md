@@ -2,7 +2,7 @@
 
 用纯汇编实现一套 [tbox](https://github.com/tboox/tbox) 风格的 C 数据结构，用来对比 **Windows / Linux** 两种 x64 ABI，以及 **NASM / MASM / GAS** 三种汇编器。
 
-`main` 分支只保留文档；每个实现分支在自己同名子目录里放汇编源码、头文件、测试和构建脚本。
+`main` 分支汇总了四个实现，每个实现位于同名子目录；四个实现分支也保留在远端，便于单独查看。文档统一放在 `docs/`。
 
 ## 分支
 
@@ -13,7 +13,7 @@
 | `linux_nasm` | Linux x64 / System V AMD64 | NASM | Intel | `linux_nasm/` |
 | `linux_gas` | Linux x64 / System V AMD64 | GAS (`as`) | AT&T | `linux_gas/` |
 
-四个分支实现同一套 API，可以用同一份 C 测试程序验证。
+四个目录实现同一套 API，可以用同一份 C 测试程序验证。下表的分支仍然保留，`main` 上已包含全部目录。
 
 ## 数据结构
 
@@ -29,14 +29,13 @@
 
 ## 快速开始
 
-先切换到对应分支，再进入目录构建。
+进入对应目录构建即可；也可以 `git switch <分支名>` 查看单分支历史。
 
 ### Windows + NASM
 
 ```powershell
 gh repo clone edidada/test_asm_tbox
 cd test_asm_tbox
-git switch win_nasm
 cd win_nasm
 ./build.ps1
 ./build/test.exe
@@ -45,7 +44,6 @@ cd win_nasm
 ### Windows + MASM
 
 ```powershell
-git switch win_masm
 cd win_masm
 ./build.ps1
 ./build/test.exe
@@ -56,7 +54,6 @@ cd win_masm
 ### Linux + NASM
 
 ```bash
-git switch linux_nasm
 cd linux_nasm
 make test
 ```
@@ -64,12 +61,11 @@ make test
 ### Linux + GAS
 
 ```bash
-git switch linux_gas
 cd linux_gas
 make test
 ```
 
-Linux 分支可以直接在 WSL 里构建。
+Linux 目录可以直接在 WSL 里构建。
 
 ## 目录结构（以 `win_nasm` 为例）
 
