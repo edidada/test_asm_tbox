@@ -398,6 +398,12 @@ tbox_list_pop_front:
     movq    0(%rdi), %rax
     testq   %rax, %rax
     jz      .Lpf_empty
+    pushq   %rbp
+    movq    %rsp, %rbp
+    pushq   %rbx
+    pushq   %r12
+    subq    $32, %rsp
+    movq    %rax, %rbx
     movq    0(%rax), %rdx
     movq    %rdx, 0(%rdi)
     testq   %rdx, %rdx
@@ -408,7 +414,14 @@ tbox_list_pop_front:
     movq    $0, 8(%rdi)
 .Lpf_fin:
     decq    16(%rdi)
-    movq    16(%rax), %rax
+    movq    16(%rbx), %r12
+    movq    %rbx, %rdi
+    call    free@PLT
+    movq    %r12, %rax
+    addq    $32, %rsp
+    popq    %r12
+    popq    %rbx
+    popq    %rbp
     ret
 .Lpf_empty:
     xorl    %eax, %eax
@@ -422,6 +435,12 @@ tbox_list_pop_back:
     movq    8(%rdi), %rax
     testq   %rax, %rax
     jz      .Lpb_empty
+    pushq   %rbp
+    movq    %rsp, %rbp
+    pushq   %rbx
+    pushq   %r12
+    subq    $32, %rsp
+    movq    %rax, %rbx
     movq    8(%rax), %rdx
     movq    %rdx, 8(%rdi)
     testq   %rdx, %rdx
@@ -432,7 +451,14 @@ tbox_list_pop_back:
     movq    $0, 0(%rdi)
 .Lpb_fin:
     decq    16(%rdi)
-    movq    16(%rax), %rax
+    movq    16(%rbx), %r12
+    movq    %rbx, %rdi
+    call    free@PLT
+    movq    %r12, %rax
+    addq    $32, %rsp
+    popq    %r12
+    popq    %rbx
+    popq    %rbp
     ret
 .Lpb_empty:
     xorl    %eax, %eax
