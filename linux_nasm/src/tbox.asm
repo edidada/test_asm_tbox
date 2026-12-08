@@ -404,6 +404,12 @@ tbox_list_pop_front:
     mov     rax, [rdi + 0]
     test    rax, rax
     jz      .empty
+    push    rbp
+    mov     rbp, rsp
+    push    rbx
+    push    r12
+    sub     rsp, 32
+    mov     rbx, rax
     mov     rdx, [rax + 0]
     mov     [rdi + 0], rdx
     test    rdx, rdx
@@ -414,7 +420,14 @@ tbox_list_pop_front:
     mov     qword [rdi + 8], 0
 .fin:
     dec     qword [rdi + 16]
-    mov     rax, [rax + 16]
+    mov     r12, [rbx + 16]
+    mov     rdi, rbx
+    call    free wrt ..plt
+    mov     rax, r12
+    add     rsp, 32
+    pop     r12
+    pop     rbx
+    pop     rbp
     ret
 .empty:
     xor     eax, eax
@@ -425,6 +438,12 @@ tbox_list_pop_back:
     mov     rax, [rdi + 8]
     test    rax, rax
     jz      .empty
+    push    rbp
+    mov     rbp, rsp
+    push    rbx
+    push    r12
+    sub     rsp, 32
+    mov     rbx, rax
     mov     rdx, [rax + 8]
     mov     [rdi + 8], rdx
     test    rdx, rdx
@@ -435,7 +454,14 @@ tbox_list_pop_back:
     mov     qword [rdi + 0], 0
 .fin:
     dec     qword [rdi + 16]
-    mov     rax, [rax + 16]
+    mov     r12, [rbx + 16]
+    mov     rdi, rbx
+    call    free wrt ..plt
+    mov     rax, r12
+    add     rsp, 32
+    pop     r12
+    pop     rbx
+    pop     rbp
     ret
 .empty:
     xor     eax, eax
