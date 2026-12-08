@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 (NASM / MASM)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect Windows implementations
+        id: detect
+        shell: pwsh
+        run: |
+          if (Test-Path win_nasm) { "nasm=1" >> $env:GITHUB_OUTPUT } else { "nasm=0" >> $env:GITHUB_OUTPUT }
+          if (Test-Path win_masm) { "masm=1" >> $env:GITHUB_OUTPUT } else { "masm=0" >> $env:GITHUB_OUTPUT }
+
+      - name: Setup MSVC (x64)
+        if: steps.detect.outputs.nasm == '1' || steps.detect.outputs.masm == '1'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Setup NASM
+        if: steps.detect.outputs.nasm == '1'
+        uses: ilammy/setup-nasm@v1
+
+      - name: Build and test win_nasm
+        if: steps.detect.outputs.nasm == '1'
+        shell: pwsh
+        run: |
+          Set-Location win_nasm
+          New-Item -ItemType Directory -Force build | Out-Null
+          nasm -f win64 -o build/tbox.obj src/tbox.asm
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /O2 /W3 /I include tests/test.c build/tbox.obj /Fe:build/test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          build/test.exe
+
+      - name: Build and test win_masm
+        if: steps.detect.outputs.masm == '1'
+        shell: pwsh
+        run: |
+          Set-Location win_masm
+          New-Item -ItemType Directory -Force build | Out-Null
+          ml64 /c /Fo build/tbox.obj src/tbox.asm
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /O2 /W3 /I include tests/test.c build/tbox.obj /Fe:build/test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          build/test.exe
+
+  linux:
+    name: Linux x64 (NASM / GAS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect Linux implementations
+        id: detect
+        run: |
+          if [ -d linux_nasm ]; then echo "nasm=1" >> "$GITHUB_OUTPUT"; else echo "nasm=0" >> "$GITHUB_OUTPUT"; fi
+          if [ -d linux_gas ]; then echo "gas=1" >> "$GITHUB_OUTPUT"; else echo "gas=0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install NASM
+        if: steps.detect.outputs.nasm == '1'
+        run: sudo apt-get update && sudo apt-get install -y nasm
+
+      - name: Build and test linux_nasm
+        if: steps.detect.outputs.nasm == '1'
+        run: make -C linux_nasm test
+
+      - name: Build and test linux_gas
+        if: steps.detect.outputs.gas == '1'
+        run: make -C linux_gas test
