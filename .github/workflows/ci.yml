@@ -13,7 +13,7 @@ jobs:
     name: Windows x64 (NASM / MASM)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Detect Windows implementations
         id: detect
